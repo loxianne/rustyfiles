@@ -1,0 +1,28 @@
+name: Build CorelDRAW clipboard test copy
+on:
+  push:
+    branches: [build/coreldraw-clipboard-flush]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 55
+    env:
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_DEV_INCREMENTAL: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build RustyFiles
+        run: cargo build --locked -p rf-app --bin rustyfiles
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rustyfiles-coreldraw-test-x64
+          path: |
+            target/debug/rustyfiles.exe
+            LICENSE
+          if-no-files-found: error
+          retention-days: 7
+
+
